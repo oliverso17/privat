@@ -1,4 +1,4 @@
-name: Build NanoApps 2012 + Peak Theme
+name: Build NanoApps 2012 + Peak (Unzipped)
 
 on:
   workflow_dispatch:
@@ -29,11 +29,10 @@ jobs:
           ./01_firmware_unpack_7g
           python3 ./02_art_unpack.py
 
-      - name: Apply Peak theme files to body
+      - name: Copy unzipped Peak theme files to body
         run: |
-          mkdir -p peak_temp
-          unzip -o "*.zip" -d peak_temp
-          find peak_temp -type f \( -name "*.png" -o -name "*.bin" \) -exec cp -f {} body/ \;
+          cp -f peak_theme/*.png body/
+          cp -f peak_theme/*.bin body/
 
       - name: Repack artwork and firmware
         run: |
