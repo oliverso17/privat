@@ -1,0 +1,47 @@
+name: 2. Pack IPSW
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_ipsw_url:
+        description: 'Base .ipsw URL to pack into'
+        required: true
+        default: 'https://github.com'
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout your repo
+        uses: actions/checkout@v4
+        with:
+          path: my_repo
+
+      - name: Clone ipod_theme
+        run: git clone https://github.com tool
+
+      - name: Install dependencies
+        working-directory: tool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi unzip zip pkg-config libssl-dev
+          pip3 install pyfatfs fonttools pillow
+
+      - name: Unpack base IPSW, replace body, and pack
+        working-directory: tool
+        run: |
+          FOLDER="iPod_1.1.2_39A10023_2012"
+          mkdir -p "$FOLDER"
+          curl -L -f -o "${FOLDER}/${FOLDER}_Restore.ipsw" "${{ github.event.inputs.base_ipsw_url }}"
+          chmod +x ./01_firmware_unpack_7g ./06_firmware_pack_7g
+          ./01_firmware_unpack_7g
+          python3 ./02_art_unpack.py
+          cp -rf ../my_repo/body/* body/
+          python3 ./03_art_pack.py
+          ./06_firmware_pack_7g
+
+      - name: Upload repacked IPSW
+        uses: actions/upload-artifact@v4
+        with:
+          name: repacked-ipsw
+          path: tool/*_repack.ipsw
